@@ -7,7 +7,7 @@ import { useDispatch } from "react-redux";
 import { useLogoutUserMutation } from "@/redux/features/auth/authApi";
 import { logoutUser as logoutAction } from "@/redux/features/auth/authSlice";
 
-const IDLE_MS = 12 * 60 * 60 * 1000; // 12 hours
+const IDLE_MS = 24 * 60 * 60 * 1000; // 24 hours
 const LOGIN_URL = "/register-login?tab=signin";
 const HIDDEN_AT_KEY = "qx_hidden_at";
 const LOGOUT_BROADCAST_KEY = "qx_logout";
@@ -21,7 +21,7 @@ const ACTIVITY_EVENTS = [
 ] as const;
 
 /**
- * Signs the user out after 12 hours with no activity, when the tab has
+ * Signs the user out after 24 hours with no activity, when the tab has
  * been hidden longer than that, or when another tab signs out.
  */
 export function useIdleLogout() {
