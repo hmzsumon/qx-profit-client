@@ -22,6 +22,7 @@ import InvestmentActivity from "./InvestmentActivity";
 const fmt = (v: number) =>
   `${Number(v || 0).toLocaleString("en-US", { maximumFractionDigits: 8 })} USDT`;
 const toDate = (v?: string) => (v ? new Date(v).toLocaleString("en-US") : "No lock");
+const DEFAULT_REFERRAL_RATES = [20, 12, 8, 5, 4, 3, 2.5, 1.5, 1.25, 0.75];
 
 const LOG_LABEL: Record<string, string> = {
   transfer_in: "Deposit",
@@ -198,9 +199,11 @@ export default function TradeInvestmentScreen() {
       {/* Referral rewards */}
       <div className="mt-4 rounded-3xl border border-white/10 bg-white/[0.04] p-4 text-sm text-white/70">
         <h2 className="mb-3 text-lg font-bold text-white">Multi-Level Referral Rewards</h2>
-        <p>Earn a share of your team&apos;s daily profit across {config?.levelPercents?.length ?? 5} levels.</p>
+        <p>Earn a share of your team&apos;s daily profit across {DEFAULT_REFERRAL_RATES.length} levels.</p>
         <div className="mt-3 flex flex-wrap gap-2">
-          {(config?.levelPercents ?? [25, 15, 10, 5, 3]).map((x, i) => (
+          {(config?.levelPercents?.length === DEFAULT_REFERRAL_RATES.length
+            ? config.levelPercents
+            : DEFAULT_REFERRAL_RATES).map((x, i) => (
             <span
               key={i}
               className="rounded-lg border border-white/10 bg-black/20 px-3 py-1 text-xs"
