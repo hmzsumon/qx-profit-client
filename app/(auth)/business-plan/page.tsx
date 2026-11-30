@@ -3,11 +3,12 @@
 import { Download, ExternalLink, FileText } from "lucide-react";
 
 const PDF = "/docs/business-plan.pdf";
+const PRESENTATION = "/docs/qx-profit-corporate-presentation-2026.pdf";
 
 const HIGHLIGHTS = [
   "How QX Profit works, in 3 steps",
   "QX Investment — daily profit, minimums & lock period",
-  "Team income across 5 referral levels",
+  "Investment referral rewards across 10 levels",
   "Rank Rewards (QX1–QX5) and their targets",
   "Deposits & withdrawals (Crypto + Binance Pay)",
   "Getting-started checklist & important notes",
@@ -31,7 +32,7 @@ export default function BusinessPlanPage() {
             </span>
             <div className="min-w-0">
               <p className="font-semibold">QX Profit — Business Plan</p>
-              <p className="text-xs text-neutral-400">PDF • 9 pages</p>
+              <p className="text-xs text-neutral-400">PDF • 10 pages</p>
             </div>
           </div>
 
@@ -53,6 +54,16 @@ export default function BusinessPlanPage() {
             </a>
           </div>
         </div>
+
+        <a
+          href={PRESENTATION}
+          target="_blank"
+          rel="noreferrer"
+          className="mt-4 flex items-center justify-between gap-2 rounded-xl border border-neutral-700 bg-neutral-900 px-4 py-3 text-sm font-semibold text-neutral-200"
+        >
+          QX Profit Corporate &amp; Business Presentation 2026 (PDF)
+          <ExternalLink size={16} className="shrink-0" />
+        </a>
 
         {/* what's inside */}
         <div className="mt-4 rounded-2xl border border-neutral-800 bg-neutral-900/40 p-5">
