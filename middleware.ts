@@ -16,7 +16,7 @@ const PUBLIC_ROUTES = [
 ];
 
 // Marketing / info pages — always reachable (logged in OR out), never redirected.
-const INFO_ROUTES = ["/faq", "/about", "/blog", "/demo"];
+const INFO_ROUTES = ["/faq", "/about", "/blog", "/demo", "/docs"];
 
 const PUBLIC_FILE =
   /\.(?:png|jpe?g|gif|webp|svg|ico|bmp|avif|mp3|wav|ogg|mp4|webm|txt|xml|json|js|css|map|woff2?|ttf|eot)$/i;
