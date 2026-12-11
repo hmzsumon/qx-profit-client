@@ -48,6 +48,15 @@ export default function BusinessPlanPage() {
           QX Profit Corporate &amp; Business Presentation 2026 (PDF)
         </a>
 
+        <a
+          href="/docs/QXPROFIT.pdf"
+          target="_blank"
+          rel="noreferrer"
+          className="mb-4 ml-4 inline-block text-sm text-emerald-300 underline"
+        >
+          QXPROFIT.pdf
+        </a>
+
         {!fallback ? (
           <object
             data={pdfHref}

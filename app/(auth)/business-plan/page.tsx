@@ -65,6 +65,16 @@ export default function BusinessPlanPage() {
           <ExternalLink size={16} className="shrink-0" />
         </a>
 
+        <a
+          href="/docs/QXPROFIT.pdf"
+          target="_blank"
+          rel="noreferrer"
+          className="mt-2 flex items-center justify-between gap-2 rounded-xl border border-neutral-700 bg-neutral-900 px-4 py-3 text-sm font-semibold text-neutral-200"
+        >
+          QXPROFIT.pdf
+          <ExternalLink size={16} className="shrink-0" />
+        </a>
+
         {/* what's inside */}
         <div className="mt-4 rounded-2xl border border-neutral-800 bg-neutral-900/40 p-5">
           <p className="text-sm font-semibold text-neutral-200">What's inside</p>
