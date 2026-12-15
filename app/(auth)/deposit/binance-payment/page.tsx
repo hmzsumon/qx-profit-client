@@ -14,7 +14,9 @@ import { FiArrowLeft } from "react-icons/fi";
 
 export default function BinancePaymentPage() {
   const router = useRouter();
-  const { data: info } = useGetBinancePayInfoQuery();
+  const { data: info, isError, isFetching } = useGetBinancePayInfoQuery(undefined, {
+    refetchOnMountOrArgChange: true, pollingInterval: 30000, skip: false,
+  });
   const receiverId = info?.receiverId || "";
 
   const [amount, setAmount] = useState("");
@@ -69,6 +71,13 @@ export default function BinancePaymentPage() {
       toast.error(e?.data?.error || e?.data?.message || "Confirmation failed");
     }
   };
+
+  if (!pendingDepositId && (isError || !info)) {
+    return <div className="p-6 text-center text-sm">
+      {isFetching ? "Checking availability…" : "Binance Pay is currently unavailable."}
+      <Link href="/deposit" className="mt-4 block text-emerald-400">Back to deposit methods</Link>
+    </div>;
+  }
 
   return (
     <main className="min-h-screen bg-[#0b0e11] text-white">

@@ -2,6 +2,9 @@ import { apiSlice } from "../api/apiSlice";
 
 export const depositApi = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
+    listDepositChannels: builder.query<{ key: string; enabled: boolean }[], void>({
+      query: () => "/deposit-methods",
+    }),
     // create deposit request
     createDepositRequest: builder.mutation<any, any>({
       query: (body) => ({
@@ -82,6 +85,7 @@ export const depositApi = apiSlice.injectEndpoints({
 });
 
 export const {
+  useListDepositChannelsQuery,
   useCreateDepositRequestMutation,
   useGetMyDepositsQuery,
   useGetDepositQuery,

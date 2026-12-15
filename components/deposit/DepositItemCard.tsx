@@ -94,9 +94,9 @@ export default function DepositItemCard({ item }: { item: DepositItem }) {
             type="button"
             disabled
             className="w-full cursor-not-allowed rounded-lg border border-neutral-800 bg-neutral-900/60 px-3 py-2 text-sm text-neutral-400"
-            title="Complete verification to enable this method"
+            title="This method is currently unavailable"
           >
-            Locked — complete verification
+            Currently unavailable
           </button>
         ) : (
           <Link

@@ -1,5 +1,6 @@
 "use client";
 
+import { useListDepositChannelsQuery } from "@/redux/features/deposit/depositApi";
 import { TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
@@ -16,7 +17,7 @@ import EthIcon from "@/public/images/deposit/ethereum.svg";
 import UsdtIcon from "@/public/images/deposit/usdt-trc20.svg";
 
 /* ── data: payment methods ──────────────────────────────────── */
-const ALL_ITEMS: DepositItem[] = [
+const ALL_ITEMS: Omit<DepositItem, "status">[] = [
   {
     key: "bep-20",
     name: "BNB (USDT BEP20)",
@@ -25,7 +26,6 @@ const ALL_ITEMS: DepositItem[] = [
     processing: "Instant – 15 minutes",
     fee: "0%",
     limits: "10 – 200,000 USD",
-    status: "available",
     tags: ["Crypto", "TRON"],
   },
   {
@@ -36,7 +36,6 @@ const ALL_ITEMS: DepositItem[] = [
     processing: "Instant (auto-verified)",
     fee: "0%",
     limits: "10 – 200,000 USD",
-    status: "available",
     tags: ["Crypto"],
   },
 
@@ -48,7 +47,6 @@ const ALL_ITEMS: DepositItem[] = [
     processing: "Instant – 30 minutes",
     fee: "0%",
     limits: "10 – 10,000 USD",
-    status: "unavailable",
     tags: ["Fiat"],
   },
   {
@@ -59,7 +57,6 @@ const ALL_ITEMS: DepositItem[] = [
     processing: "Instant – 1 hour",
     fee: "0%",
     limits: "10 – 200,000 USD",
-    status: "unavailable",
     tags: ["Crypto", "BTC"],
   },
   {
@@ -70,7 +67,6 @@ const ALL_ITEMS: DepositItem[] = [
     processing: "Instant – 15 minutes",
     fee: "0%",
     limits: "10 – 200,000 USD",
-    status: "unavailable",
     tags: ["Crypto", "ETH"],
   },
 ];
@@ -89,6 +85,9 @@ const TAGS = [
 
 /* ── page ──────────────────────────────────────────────────── */
 export default function DepositPage() {
+  const { data, isError, refetch } = useListDepositChannelsQuery(undefined, {
+    pollingInterval: 15000, refetchOnMountOrArgChange: true,
+  });
   const [q, setQ] = useState("");
   const [tag, setTag] = useState<(typeof TAGS)[number]>("All");
 
@@ -165,10 +164,14 @@ export default function DepositPage() {
         </div>
       </div> */}
 
+      {isError && <p role="alert" className="mb-4 text-sm text-amber-300">Unable to check availability. <button className="underline" onClick={() => refetch()}>Retry</button></p>}
       {/* ── grid ─────────────────────────────────────────────── */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
         {items.map((it) => (
-          <DepositItemCard key={it.key} item={it} />
+          <DepositItemCard key={it.key} item={{
+            ...it,
+            status: !isError && data?.some(m => m.key === it.key && m.enabled) ? "available" : "unavailable",
+          }} />
         ))}
       </div>
 

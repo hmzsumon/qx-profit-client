@@ -48,10 +48,11 @@ export default function DepositPage() {
         if (response?.deposit) setDeposit(response.deposit);
         else toast.error("Failed to create deposit");
       } catch (err: any) {
+        if (err?.status === 403) router.replace("/deposit");
         toast.error(err?.data?.message || "An unexpected error occurred");
       }
     })();
-  }, [createDepositRequest]);
+  }, [createDepositRequest, router]);
 
   /* ── socket events ───────────────────────────────────────── */
   useEffect(() => {
