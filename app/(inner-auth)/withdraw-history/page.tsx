@@ -6,7 +6,7 @@ import toast from "react-hot-toast";
 
 const WithdrawHistory = () => {
   const { data, isLoading, isError, isSuccess, error } =
-    useGetMyWithdrawRequestsQuery(undefined);
+    useGetMyWithdrawRequestsQuery(undefined, { refetchOnMountOrArgChange: true });
 
   const { withdraws } = data || [];
 
@@ -21,12 +21,19 @@ const WithdrawHistory = () => {
               status={withdraw.status}
               amount={withdraw.amount}
               currency={withdraw.currency}
-              method={withdraw.method}
+              method={{
+                network: withdraw.netWork || withdraw.method?.network || "",
+                address: withdraw.netWorkAddress || withdraw.method?.address || "",
+              }}
               time={withdraw.createdAt}
               orderId={withdraw._id}
-              onCopy={(value: string) => {
-                navigator.clipboard.writeText(value);
-                toast.success("Copied to clipboard");
+              onCopy={async (value: string) => {
+                try {
+                  await navigator.clipboard.writeText(value);
+                  toast.success("Copied to clipboard");
+                } catch {
+                  toast.error("Could not copy to clipboard");
+                }
               }}
               record={withdraw}
             />

@@ -38,6 +38,24 @@ const TransactionCard = ({
   method = { network: "", address: "" },
 }: TransactionCardProps) => {
   const { user } = useSelector((state: any) => state.auth);
+  const binancePay = method?.network === "BINANCE_PAY";
+  const detail = (label: string, value?: string, copyable = false) => (
+    <div className="flex justify-between gap-3">
+      <span className="shrink-0 text-gray-500">{label}</span>
+      <span className="flex min-w-0 items-center gap-1 text-right">
+        <span className={copyable ? "break-all font-mono" : "font-medium"}>
+          {value || "Unavailable"}
+        </span>
+        {copyable && value && onCopy && (
+          <button type="button" aria-label={`Copy ${label}`}
+            className="shrink-0 p-1 text-gray-500 hover:text-black"
+            onClick={() => onCopy(value)}>
+            <Copy size={14} />
+          </button>
+        )}
+      </span>
+    </div>
+  );
   const typeColor =
     type === "Deposit"
       ? "green-500"
@@ -104,15 +122,14 @@ const TransactionCard = ({
 
         {type === "Withdraw" && (
           <>
-            <div className="flex justify-between">
-              <span className="text-gray-500">Network</span>
-              <span className="font-bold  capitalize">{method?.network}</span>
-            </div>
-
-            <div className="flex justify-between">
-              <span className="text-gray-500">Address</span>
-              <span className="">{method?.address.slice(0, 12)}...</span>
-            </div>
+            {record?.charge != null && detail("Fee", `${record.charge.toLocaleString()} ${currency}`)}
+            {record?.netAmount != null && detail("Net Amount", `${record.netAmount.toLocaleString()} ${currency}`)}
+            {detail("Network", binancePay ? "Binance Pay" : method.network)}
+            {detail(binancePay ? "Binance ID" : "Address", method.address, true)}
+            {record?.status === "approved" && record.txnId &&
+              detail("Transaction ID", record.txnId, true)}
+            {record?.status === "approved" && record.approvedAt &&
+              detail("Approved At", formDateWithTime(new Date(record.approvedAt)))}
           </>
         )}
 
