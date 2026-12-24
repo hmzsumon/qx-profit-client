@@ -125,8 +125,13 @@ const QxRegisterForm: React.FC<{ onSuccess?: () => void }> = ({ onSuccess }) => 
       </QxField>
 
       {/* ── Email ── */}
-      <QxField label="Email" error={errors.email?.message}>
-        <QxInput type="email" autoComplete="email" {...register("email")} />
+      <QxField label="Gmail address" error={errors.email?.message}>
+        <QxInput
+          type="email"
+          placeholder="you@gmail.com"
+          autoComplete="email"
+          {...register("email")}
+        />
       </QxField>
 
       {/* ── Password ── */}

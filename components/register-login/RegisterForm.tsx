@@ -216,10 +216,10 @@ const RegisterForm: React.FC<{
       </Field>
 
       {/* ── email ───────────────────────────────────────────── */}
-      <Field label="Your email address" error={errors.email?.message}>
+      <Field label="Gmail address" error={errors.email?.message}>
         <Input
           type="email"
-          placeholder="you@example.com"
+          placeholder="you@gmail.com"
           {...register("email")}
           autoComplete="email"
         />

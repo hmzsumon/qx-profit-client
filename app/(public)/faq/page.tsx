@@ -108,7 +108,7 @@ const FINANCIAL: QxAccordionItem[] = [
 const REGISTRATION: QxAccordionItem[] = [
   {
     q: "What data is required to register on the website?",
-    a: "Your country of residence, account currency, a valid email address and a password. A promo code is optional.",
+    a: "Your country of residence, account currency, a valid @gmail.com address and a password. A promo code is optional.",
   },
   {
     q: "Is it possible to indicate other people's (fake) data when registering?",

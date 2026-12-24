@@ -1,5 +1,6 @@
 // ── Zod schemas & types ─────────────────────────────────────
 import { z } from "zod";
+import { registrationEmail } from "./registrationEmail";
 
 /* ── password ─────────────────────────────────────────────── */
 export const passwordSchema = z
@@ -27,7 +28,7 @@ export const registerSchema = z
       .string()
       .trim()
       .min(6, "Enter a valid phone number (with dial code)"),
-    email: z.string().trim().email("Invalid email address"),
+    email: registrationEmail,
     password: passwordSchema,
     confirmPassword: z.string().min(1, "Confirm your password"),
     partnerCode: z.string().optional().or(z.literal("")),

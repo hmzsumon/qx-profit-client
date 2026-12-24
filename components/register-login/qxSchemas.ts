@@ -3,6 +3,7 @@
    ─────────────────────────────────────────────────── */
 
 import { z } from "zod";
+import { registrationEmail } from "./registrationEmail";
 
 /* ────────── Password rules (shared) ────────── */
 export const qxPasswordSchema = z
@@ -23,7 +24,7 @@ export const qxRegisterSchema = z
   .object({
     country: z.string().trim().min(1, "Select your country / region"),
     currency: z.string().trim().min(1, "Select a currency"),
-    email: z.string().trim().email("Enter a valid email address"),
+    email: registrationEmail,
     password: qxPasswordSchema,
     confirmPassword: z.string().min(1, "Please confirm your password"),
     promoCode: z.string().trim().optional().or(z.literal("")),

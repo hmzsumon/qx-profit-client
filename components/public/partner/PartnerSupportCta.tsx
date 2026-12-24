@@ -7,17 +7,23 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { registrationEmail } from "@/components/register-login/registrationEmail";
 
 export default function PartnerSupportCta() {
   const router = useRouter();
   const [email, setEmail] = useState("");
+  const [emailError, setEmailError] = useState("");
   const [password, setPassword] = useState("");
   const [accepted, setAccepted] = useState(false);
 
   const submit = (e: React.FormEvent) => {
     e.preventDefault();
-    const q = new URLSearchParams({ tab: "create" });
-    if (email.trim()) q.set("email", email.trim().toLowerCase());
+    const parsed = registrationEmail.safeParse(email);
+    if (!parsed.success) {
+      setEmailError(parsed.error.issues[0].message);
+      return;
+    }
+    const q = new URLSearchParams({ tab: "create", email: parsed.data });
     router.push(`/register-login?${q.toString()}`);
   };
 
@@ -52,15 +58,26 @@ export default function PartnerSupportCta() {
           <h3 className="mt-4 text-lg font-extrabold">Registration</h3>
 
           <label className="mt-4 block text-xs font-semibold text-[#5c6577]">
-            Email
+            Gmail address
             <input
               type="email"
+              placeholder="you@gmail.com"
+              aria-invalid={!!emailError}
+              aria-describedby={emailError ? "partner-email-error" : undefined}
               required
               value={email}
-              onChange={(e) => setEmail(e.target.value)}
+              onChange={(e) => {
+                setEmail(e.target.value);
+                setEmailError("");
+              }}
               className="mt-1 w-full rounded-lg border border-black/10 px-3 py-2.5 text-sm text-[#0B1220] outline-none focus:border-[#2E7DF6]"
             />
           </label>
+          {emailError && (
+            <p id="partner-email-error" role="alert" className="mt-1 text-xs text-red-700">
+              {emailError}
+            </p>
+          )}
 
           <label className="mt-3 block text-xs font-semibold text-[#5c6577]">
             Password
