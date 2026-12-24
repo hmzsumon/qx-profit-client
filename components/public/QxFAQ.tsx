@@ -28,7 +28,7 @@ const FAQS: QxAccordionItem[] = [
   },
   {
     q: "What is the minimum deposit amount?",
-    a: "You can open a real account starting from just 10 USD.",
+    a: "After KYC approval, open Deposit to see the current minimum and maximum for each payment method.",
   },
   {
     q: "Are there any deposit or withdrawal fees?",

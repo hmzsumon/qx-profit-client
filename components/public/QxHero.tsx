@@ -42,7 +42,7 @@ const QxHero: React.FC = () => (
           Create a free account
         </Link>
         <span className="max-w-[220px] text-xs text-gray-500 sm:text-left">
-          * The minimum deposit amount to start real trading is 10 USD
+          KYC approval is required. Deposit limits vary by payment method.
         </span>
       </div>
 

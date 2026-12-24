@@ -1,6 +1,7 @@
 "use client";
 
 import { useListDepositChannelsQuery } from "@/redux/features/deposit/depositApi";
+import { limitText } from "@/components/deposit/DepositLimits";
 import { TriangleAlert } from "lucide-react";
 import Link from "next/link";
 import { useMemo, useState } from "react";
@@ -17,7 +18,7 @@ import EthIcon from "@/public/images/deposit/ethereum.svg";
 import UsdtIcon from "@/public/images/deposit/usdt-trc20.svg";
 
 /* ── data: payment methods ──────────────────────────────────── */
-const ALL_ITEMS: Omit<DepositItem, "status">[] = [
+const ALL_ITEMS: Omit<DepositItem, "status" | "limits">[] = [
   {
     key: "bep-20",
     name: "BNB (USDT BEP20)",
@@ -25,8 +26,7 @@ const ALL_ITEMS: Omit<DepositItem, "status">[] = [
     colorClass: "text-emerald-400",
     processing: "Instant – 15 minutes",
     fee: "0%",
-    limits: "10 – 200,000 USD",
-    tags: ["Crypto", "TRON"],
+    tags: ["Crypto", "BEP20"],
   },
   {
     key: "binance-payment",
@@ -35,7 +35,6 @@ const ALL_ITEMS: Omit<DepositItem, "status">[] = [
     colorClass: "text-[#F0B90B]",
     processing: "Instant (auto-verified)",
     fee: "0%",
-    limits: "10 – 200,000 USD",
     tags: ["Crypto"],
   },
 
@@ -46,7 +45,6 @@ const ALL_ITEMS: Omit<DepositItem, "status">[] = [
     colorClass: "text-neutral-300",
     processing: "Instant – 30 minutes",
     fee: "0%",
-    limits: "10 – 10,000 USD",
     tags: ["Fiat"],
   },
   {
@@ -56,7 +54,6 @@ const ALL_ITEMS: Omit<DepositItem, "status">[] = [
     colorClass: "text-amber-400",
     processing: "Instant – 1 hour",
     fee: "0%",
-    limits: "10 – 200,000 USD",
     tags: ["Crypto", "BTC"],
   },
   {
@@ -66,7 +63,6 @@ const ALL_ITEMS: Omit<DepositItem, "status">[] = [
     colorClass: "text-indigo-400",
     processing: "Instant – 15 minutes",
     fee: "0%",
-    limits: "10 – 200,000 USD",
     tags: ["Crypto", "ETH"],
   },
 ];
@@ -78,7 +74,7 @@ const TAGS = [
   "Fiat",
   "Local",
   "BD",
-  "TRON",
+  "BEP20",
   "BTC",
   "ETH",
 ] as const;
@@ -167,12 +163,15 @@ export default function DepositPage() {
       {isError && <p role="alert" className="mb-4 text-sm text-amber-300">Unable to check availability. <button className="underline" onClick={() => refetch()}>Retry</button></p>}
       {/* ── grid ─────────────────────────────────────────────── */}
       <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">
-        {items.map((it) => (
-          <DepositItemCard key={it.key} item={{
+        {items.map(it => {
+          const method = data?.find(m => m.key === it.key);
+          const limits = !isError ? limitText(method) : "";
+          return <DepositItemCard key={it.key} item={{
             ...it,
-            status: !isError && data?.some(m => m.key === it.key && m.enabled) ? "available" : "unavailable",
-          }} />
-        ))}
+            limits: limits || "-",
+            status: method?.enabled && limits ? "available" : "unavailable",
+          }} />;
+        })}
       </div>
 
       {/* ── empty state ──────────────────────────────────────── */}

@@ -94,9 +94,9 @@ const TransactionCard = ({
               </span>
             ) : (
               <span
-                className={`text-sm font-medium capitalize text-${typeColor}`}
+                className={record?.isApproved ? "text-sm font-medium capitalize text-green-600" : "text-sm font-medium capitalize text-amber-700"}
               >
-                {status}
+                {record?.requiresReview ? "Contact support for review" : status}
               </span>
             )}
           </>

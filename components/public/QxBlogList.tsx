@@ -34,7 +34,7 @@ const POSTS: Post[] = [
     date: "29 Jul 2026",
     title: "Deposits and withdrawals: methods, limits and timing",
     excerpt:
-      "Fund a real account from 10 USD using cards, e-wallets or crypto. QX Profit does not charge a deposit fee; withdrawal fees depend on the provider and are shown before you confirm. Most requests clear within minutes to 3 business days.",
+      "Once your KYC is approved, check the limits for your chosen deposit method. Withdrawal fees are shown before you confirm. Most requests clear within minutes to 3 business days.",
   },
   {
     category: "Strategy",

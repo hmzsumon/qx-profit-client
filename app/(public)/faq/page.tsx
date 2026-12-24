@@ -76,7 +76,7 @@ const FINANCIAL: QxAccordionItem[] = [
   },
   {
     q: "What is the minimum deposit amount?",
-    a: "You can fund a real account starting from 10 USD.",
+    a: "After KYC approval, open Deposit to see the current minimum and maximum for each payment method.",
   },
   {
     q: "How do I withdraw money from my account?",

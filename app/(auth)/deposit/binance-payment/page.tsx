@@ -1,10 +1,10 @@
 "use client";
 
 import {
-  useConfirmBinanceDepositMutation,
   useDepositWithBinanceMutation,
   useGetBinancePayInfoQuery,
 } from "@/redux/features/deposit/depositApi";
+import { LimitNotice, useDepositLimits } from "@/components/deposit/DepositLimits";
 import { Copy, Loader2 } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -14,6 +14,7 @@ import { FiArrowLeft } from "react-icons/fi";
 
 export default function BinancePaymentPage() {
   const router = useRouter();
+  const { loading, limits, available, min, max } = useDepositLimits("binance-payment");
   const { data: info, isError, isFetching } = useGetBinancePayInfoQuery(undefined, {
     refetchOnMountOrArgChange: true, pollingInterval: 30000, skip: false,
   });
@@ -21,60 +22,35 @@ export default function BinancePaymentPage() {
 
   const [amount, setAmount] = useState("");
   const [orderId, setOrderId] = useState("");
-  const [confirmOrderId, setConfirmOrderId] = useState("");
-  const [pendingDepositId, setPendingDepositId] = useState("");
-  const [modalOpen, setModalOpen] = useState(false);
-
   const [depositWithBinance, { isLoading }] = useDepositWithBinanceMutation();
-  const [confirmBinanceDeposit, { isLoading: isConfirming }] =
-    useConfirmBinanceDepositMutation();
 
   const submit = async () => {
     const amt = Number(amount);
     if (!amount || !orderId.trim())
-      return toast.error("Amount and Binance Order ID are required");
+      return toast.error("Amount and Binance Order ID or Transaction ID are required");
     if (!Number.isFinite(amt) || amt <= 0)
       return toast.error("Enter a valid amount");
+    if (!available || amt < min || (max > 0 && amt > max))
+      return toast.error("Deposit limits are " + limits + ". If you already paid, contact support.");
     try {
       const res = await depositWithBinance({
         amount: amt,
         orderId: orderId.trim(),
       }).unwrap();
 
-      if (res?.autoApproved) {
-        toast.success(res?.message || "Deposit approved");
-        router.push("/deposit-history");
-        return;
-      }
-      setPendingDepositId(res?.deposit?._id || "");
-      setConfirmOrderId(orderId.trim());
-      setModalOpen(true);
-      toast.success(res?.message || "Request created. Please confirm payment.");
+      if (res?.autoApproved) toast.success("Payment verified and credited.");
+      else toast(res?.deposit?.requiresReview
+        ? "Payment received. Please contact support for review."
+        : "Checking your payment automatically. You can follow it in History.", { duration: 6000 });
+      router.push("/deposit-history");
     } catch (e: any) {
       toast.error(e?.data?.error || e?.data?.message || "Submit failed");
     }
   };
 
-  const confirm = async () => {
-    if (!pendingDepositId) return toast.error("Pending deposit not found");
-    if (confirmOrderId.trim() !== orderId.trim())
-      return toast.error("Order ID does not match");
-    try {
-      const res = await confirmBinanceDeposit({
-        depositId: pendingDepositId,
-        orderId: confirmOrderId.trim(),
-      }).unwrap();
-      toast.success(res?.message || "Deposit approved");
-      setModalOpen(false);
-      router.push("/deposit-history");
-    } catch (e: any) {
-      toast.error(e?.data?.error || e?.data?.message || "Confirmation failed");
-    }
-  };
-
-  if (!pendingDepositId && (isError || !info)) {
+  if (!available || isError || !info) {
     return <div className="p-6 text-center text-sm">
-      {isFetching ? "Checking availability…" : "Binance Pay is currently unavailable."}
+      {loading || isFetching ? "Checking availability…" : "Binance Pay is currently unavailable."}
       <Link href="/deposit" className="mt-4 block text-emerald-400">Back to deposit methods</Link>
     </div>;
   }
@@ -104,7 +80,8 @@ export default function BinancePaymentPage() {
         </div>
 
         <div className="rounded-2xl border border-neutral-800 bg-neutral-900/60 p-5">
-          <h1 className="text-center text-sm text-neutral-300">
+          <LimitNotice limits={limits} />
+          <h1 className="mt-4 text-center text-sm text-neutral-300">
             Scan with the Binance app to pay
           </h1>
 
@@ -139,6 +116,9 @@ export default function BinancePaymentPage() {
               </label>
               <input
                 type="number"
+                min={min}
+                max={max || undefined}
+                step="0.00000001"
                 inputMode="decimal"
                 value={amount}
                 onChange={(e) => setAmount(e.target.value)}
@@ -146,25 +126,25 @@ export default function BinancePaymentPage() {
                 className="w-full rounded-xl border border-neutral-800 bg-neutral-950 px-4 py-3 text-sm text-white outline-none focus:border-neutral-600"
               />
               <p className="mt-1 text-[11px] text-neutral-500">
-                Pay the exact amount, then submit your Binance Order ID.
+                Pay the exact amount, then submit your Binance Order ID or Transaction ID.
               </p>
             </div>
 
             <div>
               <label className="mb-1.5 block text-[11px] uppercase tracking-[0.16em] text-neutral-500">
-                Binance Order ID
+                Binance Order ID or Transaction ID
               </label>
               <input
                 value={orderId}
                 onChange={(e) => setOrderId(e.target.value)}
-                placeholder="Paste the Binance Order ID"
+                placeholder="Paste the Binance Order ID or Transaction ID"
                 className="w-full rounded-xl border border-neutral-800 bg-neutral-950 px-4 py-3 text-sm text-white outline-none focus:border-neutral-600"
               />
             </div>
 
             <div className="rounded-xl border border-[#F0B90B]/20 bg-[#F0B90B]/10 px-4 py-3 text-xs leading-5 text-neutral-200">
               <span className="font-semibold text-[#F0B90B]">Note:</span> After
-              paying in the Binance app, copy the Order ID from the payment
+              paying in the Binance app, copy the payment ID from the
               receipt and submit it here. Your balance is credited automatically
               once the payment is verified.
             </div>
@@ -186,40 +166,6 @@ export default function BinancePaymentPage() {
         </div>
       </div>
 
-      {modalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 px-4">
-          <div className="w-full max-w-sm rounded-2xl border border-neutral-800 bg-neutral-900 p-5">
-            <h2 className="text-center text-base font-extrabold uppercase tracking-[0.12em] text-[#F0B90B]">
-              Confirm payment
-            </h2>
-            <p className="mt-3 text-center text-sm leading-6 text-neutral-300">
-              Your deposit request was created. Enter the same Binance Order ID
-              again to confirm.
-            </p>
-            <input
-              value={confirmOrderId}
-              onChange={(e) => setConfirmOrderId(e.target.value)}
-              placeholder="Enter Binance Order ID again"
-              className="mt-4 w-full rounded-xl border border-neutral-800 bg-neutral-950 px-4 py-3 text-sm text-white outline-none focus:border-neutral-600"
-            />
-            <div className="mt-4 flex gap-3">
-              <button
-                onClick={() => setModalOpen(false)}
-                className="flex-1 rounded-xl border border-neutral-700 px-4 py-2.5 text-sm font-bold text-neutral-300"
-              >
-                Later
-              </button>
-              <button
-                onClick={confirm}
-                disabled={isConfirming}
-                className="flex-1 rounded-xl bg-[#F0B90B] px-4 py-2.5 text-sm font-extrabold text-black disabled:opacity-60"
-              >
-                {isConfirming ? "Confirming…" : "Confirm payment"}
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
     </main>
   );
 }

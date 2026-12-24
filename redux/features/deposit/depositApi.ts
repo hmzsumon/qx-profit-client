@@ -1,8 +1,19 @@
 import { apiSlice } from "../api/apiSlice";
 
+export type DepositChannel = {
+  key: string;
+  enabled: boolean;
+  minAmount?: number;
+  maxAmount?: number;
+};
+
 export const depositApi = apiSlice.injectEndpoints({
   endpoints: (builder) => ({
-    listDepositChannels: builder.query<{ key: string; enabled: boolean }[], void>({
+    checkDepositAccess: builder.query<{ approved: boolean }, void>({
+      query: () => "/deposit-access",
+      keepUnusedDataFor: 0,
+    }),
+    listDepositChannels: builder.query<DepositChannel[], void>({
       query: () => "/deposit-methods",
     }),
     // create deposit request
@@ -39,7 +50,7 @@ export const depositApi = apiSlice.injectEndpoints({
         method: "POST",
         body,
       }),
-      invalidatesTags: ["User"],
+      invalidatesTags: ["User", "Deposits"],
     }),
 
     /* ────────── Get Payment Methods ────────── */
@@ -85,6 +96,7 @@ export const depositApi = apiSlice.injectEndpoints({
 });
 
 export const {
+  useLazyCheckDepositAccessQuery,
   useListDepositChannelsQuery,
   useCreateDepositRequestMutation,
   useGetMyDepositsQuery,

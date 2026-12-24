@@ -21,7 +21,7 @@ const INFO_ROUTES = ["/faq", "/about", "/blog", "/demo", "/docs"];
 const PUBLIC_FILE =
   /\.(?:png|jpe?g|gif|webp|svg|ico|bmp|avif|mp3|wav|ogg|mp4|webm|txt|xml|json|js|css|map|woff2?|ttf|eot)$/i;
 
-export function middleware(request: NextRequest) {
+export async function middleware(request: NextRequest) {
   const token = request.cookies.get("sw99_token")?.value;
   const { pathname } = request.nextUrl;
 
@@ -89,6 +89,36 @@ export function middleware(request: NextRequest) {
     }
     // 303 forces the follow-up request to be a GET.
     return NextResponse.redirect(url, 303);
+  }
+
+  // Gate the root and every payment route before rendering or prefetching.
+  // Forward only the session cookie to the fixed API origin, never the request host.
+  if (pathname === "/deposit" || pathname.startsWith("/deposit/")) {
+    const api = process.env.NODE_ENV === "development"
+      ? "http://localhost:8000"
+      : "https://qx-profit-878840149c63.herokuapp.com";
+    try {
+      const result = await fetch(api + "/api/v1/deposit-access", {
+        headers: { cookie: "sw99_token=" + encodeURIComponent(token || "") },
+        redirect: "error",
+        cache: "no-store",
+        signal: AbortSignal.timeout(6000),
+      });
+      if (result.ok && (await result.json()).approved === true) {
+        const response = NextResponse.next();
+        response.headers.set("Cache-Control", "private, no-store");
+        return response;
+      }
+      if (result.status === 403) {
+        return NextResponse.redirect(new URL("/kyc", request.url));
+      }
+      if (result.status === 401) {
+        return NextResponse.redirect(new URL("/register-login?tab=signin&next=/deposit", request.url));
+      }
+    } catch {
+      // Never serve a payment page when approval cannot be verified.
+    }
+    return NextResponse.redirect(new URL("/kyc?check=unavailable", request.url));
   }
 
   // Logged in and visiting an auth page -> go to the dashboard. Home stays public.

@@ -38,10 +38,10 @@ export default function WithdrawPage() {
   const withdrawDisabled = cfg ? !cfg.isActive : false;
 
   // KYC gate
-  const { data: kycRes } = useGetMyKycQuery();
-  const kycStatus: string =
-    kycRes?.kyc?.status ?? kycRes?.data?.status ?? kycRes?.status ?? "draft";
-  const needsKyc = (cfg?.requireKyc ?? true) && kycStatus !== "approved";
+  const { currentData: kycRes, isError: kycError, isLoading: kycLoading, refetch: refreshKyc } =
+    useGetMyKycQuery(undefined, { refetchOnMountOrArgChange: true, pollingInterval: 30000 });
+  const kycStatus: string = kycRes?.kyc?.status ?? "draft";
+  const needsKyc = kycError || kycStatus !== "approved";
 
   // Local form state
   const [amount, setAmount] = useState<string>("");
@@ -148,6 +148,11 @@ export default function WithdrawPage() {
 
   // Called by drawer after OTP verify success
   const handleRequestWithdraw = () => {
+    if (needsKyc || withdrawDisabled) {
+      setVerifyOpen(false);
+      toast.error(needsKyc ? "Approved KYC is required to withdraw." : "Withdrawals are currently disabled.");
+      return;
+    }
     const payload = {
       amount: parseFloat(amount),
       withdrawAddress: walletAddress.trim(),
@@ -436,7 +441,13 @@ export default function WithdrawPage() {
               )}
 
               {/* KYC required */}
-              {!withdrawDisabled && needsKyc && (
+              {!withdrawDisabled && kycLoading && <p className="mt-3 text-sm text-neutral-300">Checking KYC status...</p>}
+              {!withdrawDisabled && kycError && (
+                <p role="alert" className="mt-3 text-sm text-amber-200">
+                  Unable to verify KYC. <button type="button" className="underline" onClick={() => refreshKyc()}>Retry</button>
+                </p>
+              )}
+              {!withdrawDisabled && !kycError && !kycLoading && needsKyc && (
                 <div className="mt-3 rounded-2xl border border-amber-500/30 bg-gradient-to-br from-amber-500/10 to-red-500/10 p-4 shadow-sm backdrop-blur-sm">
                   <div className="flex items-start gap-3">
                     <div className="rounded-full bg-amber-500/15 p-2 text-amber-300">

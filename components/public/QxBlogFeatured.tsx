@@ -66,9 +66,8 @@ const QxBlogFeatured: React.FC = () => (
               you can add to any chart to test and refine a strategy.
             </li>
             <li>
-              <span className="text-gray-300">A low entry point</span> — you can
-              fund a real account from just 10 USD, and the minimum trade size is
-              small enough to learn without pressure.
+              <span className="text-gray-300">Deposit limits</span> vary by method.
+              After KYC approval, check the current limits before paying.
             </li>
             <li>
               <span className="text-gray-300">Fast payments</span> — most

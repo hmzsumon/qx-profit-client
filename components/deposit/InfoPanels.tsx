@@ -36,16 +36,16 @@ function InfoPanel({
 
 /* ── concrete panels ───────────────────────────────────────── */
 export function DepositGuidelines({
-  min,
+  limits,
   network,
 }: {
-  min: number;
+  limits: string;
   network: string;
 }) {
   return (
     <InfoPanel title="Deposit guidelines" tone="neutral" icon={<FiInfo />}>
       <p>
-        <span className="font-semibold">Minimum deposit:</span> ${min} USDT
+        <span className="font-semibold">Per deposit</span> {limits}
       </p>
       <p>
         <span className="font-semibold">Network:</span> {network} only
@@ -70,7 +70,7 @@ export function DepositSecurity({ network }: { network: string }) {
         first.
       </p>
       <p>Double-check the network before sending. We only support {network}.</p>
-      <p>For large deposits, consider sending a small test amount first.</p>
+      <p>Check the deposit limits before each transfer.</p>
     </InfoPanel>
   );
 }

@@ -15,7 +15,7 @@ const ORDER: Step[] = ["profile", "document", "capture"];
 
 export default function KycScreen() {
   const router = useRouter();
-  const { data, isLoading, refetch } = useGetMyKycQuery();
+  const { data, isLoading, refetch } = useGetMyKycQuery(undefined, { refetchOnMountOrArgChange: true });
   const kyc = data?.kyc ?? data?.data ?? data;
 
   const status: string = kyc?.status || "draft";
@@ -72,6 +72,7 @@ export default function KycScreen() {
         )}
       </div>
 
+      {!resubmitting && status !== "approved" && <p className="mb-4 text-sm text-amber-200">Deposits and withdrawals unlock after KYC approval.</p>}
       {status === "pending" && <KycUnderReview />}
       {status === "approved" && <KycApproved />}
       {status === "rejected" && !resubmitting && (

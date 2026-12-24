@@ -12,11 +12,17 @@ export function KycApproved() {
       </div>
       <h1 className="text-2xl font-bold text-white">Identity verified</h1>
       <p className="text-neutral-400">
-        Your KYC is complete. All account features are now unlocked.
+        Your KYC is approved. Check your payment method for deposit limits.
       </p>
       <button
-        onClick={() => router.push("/dashboard")}
+        onClick={() => window.location.assign("/deposit")}
         className="w-full rounded-xl bg-emerald-500 px-4 py-3 font-semibold text-neutral-950"
+      >
+        Go to deposits
+      </button>
+      <button
+        onClick={() => router.push("/dashboard")}
+        className="w-full rounded-xl border border-neutral-700 px-4 py-3 font-semibold text-white"
       >
         Go to dashboard
       </button>

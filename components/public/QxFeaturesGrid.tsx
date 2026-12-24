@@ -70,7 +70,7 @@ const FEATURES: Feature[] = [
     Icon: ArrowLeftRight,
     color: "#60a5fa",
     title: "Deposits and withdrawals",
-    desc: "Various deposit options and fast withdrawal of funds. The minimum deposit is only 10 USD.",
+    desc: "Check each payment method for current deposit limits after KYC approval.",
     cta: "Start trading",
     href: "/register-login?tab=create",
   },

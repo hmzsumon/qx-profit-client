@@ -7,7 +7,7 @@ import toast from "react-hot-toast";
 
 const DepositHistory = () => {
   const { data, isLoading, isError, isSuccess, error } =
-    useGetMyDepositsQuery(undefined);
+    useGetMyDepositsQuery(undefined, { refetchOnMountOrArgChange: true, pollingInterval: 20000 });
   const { deposits } = data || [];
 
   return (

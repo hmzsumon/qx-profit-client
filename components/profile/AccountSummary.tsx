@@ -15,12 +15,10 @@ export default function AccountSummary({
   status,
   completed,
   total,
-  depositLimitUSD,
 }: {
   status: StatusType;
   completed: number;
   total: number;
-  depositLimitUSD: number;
 }) {
   const statusMeta =
     status === "verified"
@@ -75,14 +73,12 @@ export default function AccountSummary({
           </div>
 
           <div>
-            <div className="text-sm text-neutral-400">Deposit limit</div>
+            <div className="text-sm text-neutral-400">Deposit access</div>
             <div className="text-2xl font-bold text-white">
-              {depositLimitUSD === Infinity
-                ? "Unlimited"
-                : `${depositLimitUSD} USD`}
+              {status === "verified" ? "KYC approved" : "Locked"}
             </div>
             <div className="text-sm text-neutral-400">
-              Verify your account to unlock limits
+              {status === "verified" ? "Limits vary by payment method" : "KYC approval is required"}
             </div>
           </div>
         </div>

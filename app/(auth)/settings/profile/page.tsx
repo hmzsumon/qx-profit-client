@@ -19,7 +19,7 @@ export default function ProfilePage() {
   const router = useRouter();
 
   const { user } = useSelector((state: any) => state.auth);
-  const { data } = useGetMyKycQuery();
+  const { data } = useGetMyKycQuery(undefined, { refetchOnMountOrArgChange: true });
 
   const kyc = data?.kyc;
 
@@ -34,10 +34,9 @@ export default function ProfilePage() {
     kyc?.residential_address,
   );
 
-  const kycRequested = !!user?.kyc_request || kyc?.status === "pending";
-  const kycVerified = !!user?.kyc_verified || kyc?.status === "approved";
-  const kycUnderReview =
-    (!kycVerified && !!user?.kyc_request) || kyc?.status === "pending";
+  const kycRequested = kyc?.status === "pending";
+  const kycVerified = kyc?.status === "approved";
+  const kycUnderReview = kycRequested;
 
   const step1Done = emailVerified && basicInfoDone;
   const step2Done = kycRequested || kycVerified;
@@ -73,7 +72,6 @@ export default function ProfilePage() {
         }
         completed={completed}
         total={3}
-        depositLimitUSD={kycVerified ? Infinity : step1Done ? 10000 : 0}
       />
 
       <VerificationSteps

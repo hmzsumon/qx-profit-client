@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { FiArrowUp, FiCheck, FiCopy } from "react-icons/fi";
 import { SquareLoader } from "react-spinners";
@@ -10,6 +10,7 @@ import { SquareLoader } from "react-spinners";
 import { useSocket } from "@/context/SocketContext";
 import { useCreateDepositRequestMutation } from "@/redux/features/deposit/depositApi";
 
+import { LimitNotice, useDepositLimits } from "@/components/deposit/DepositLimits";
 import DepositHeader from "@/components/deposit/DepositHeader";
 import {
   DepositBonus,
@@ -30,15 +31,13 @@ export default function DepositPage() {
 
   // form/local ui states
   const [copiedAddress, setCopiedAddress] = useState(false);
-  const [copiedTxId, setCopiedTxId] = useState<string | null>(null);
-  const [showHistory, setShowHistory] = useState(false);
-
   // constants
   const network = "BEP20";
-  const minDeposit = 30;
+  const { loading, available, limits } = useDepositLimits("bep-20");
 
   /* ── create a deposit once ───────────────────────────────── */
   useEffect(() => {
+    if (!available) return;
     (async () => {
       try {
         const response = await createDepositRequest({
@@ -49,10 +48,10 @@ export default function DepositPage() {
         else toast.error("Failed to create deposit");
       } catch (err: any) {
         if (err?.status === 403) router.replace("/deposit");
-        toast.error(err?.data?.message || "An unexpected error occurred");
+        toast.error(err?.data?.error || err?.data?.message || "An unexpected error occurred");
       }
     })();
-  }, [createDepositRequest, router]);
+  }, [available, createDepositRequest, router]);
 
   /* ── socket events ───────────────────────────────────────── */
   useEffect(() => {
@@ -60,7 +59,7 @@ export default function DepositPage() {
 
     socket.on("deposit-update", (data) => {
       toast.success(data.message || "Deposit received!");
-      setDeposit(data.deposit);
+      setDeposit(null);
       router.push("/dashboard");
     });
 
@@ -80,27 +79,6 @@ export default function DepositPage() {
     ? `data:image/png;base64,${deposit.qrCode}`
     : null;
 
-  const depositHistory = useMemo(
-    () => [
-      {
-        id: "1",
-        amount: 50,
-        status: "Completed",
-        date: "2023-06-15 14:30",
-        txId: "0x1234567890abcdef1234567890abcdef1234567890abcdef",
-      },
-      {
-        id: "2",
-        amount: 100,
-        status: "Pending",
-        date: "2023-06-14 09:15",
-        txId: "0x9876543210fedcba9876543210fedcba9876543210fedcba",
-      },
-    ],
-    []
-  );
-
-  /* ── helpers ─────────────────────────────────────────────── */
   const handleCopyAddress = () => {
     if (!walletAddress || walletAddress.startsWith("Generating")) return;
     navigator.clipboard.writeText(walletAddress);
@@ -108,13 +86,10 @@ export default function DepositPage() {
     setTimeout(() => setCopiedAddress(false), 1500);
   };
 
-  const handleCopyTxId = (txId: string) => {
-    navigator.clipboard.writeText(txId);
-    setCopiedTxId(txId);
-    setTimeout(() => setCopiedTxId(null), 1500);
-  };
-
-  const formatTxId = (txId: string) => `${txId.slice(0, 6)}…${txId.slice(-4)}`;
+  if (!available) return <div className="p-6 text-sm text-white">
+    {loading ? "Checking limits..." : "BEP20 deposits are currently unavailable."}
+    <Link className="ml-3 text-emerald-300" href="/deposit">Deposit methods</Link>
+  </div>;
 
   return (
     <div className="min-h-screen bg-neutral-950 px-1 py-4 md:px-6 md:py-8">
@@ -157,19 +132,15 @@ export default function DepositPage() {
               <span className="text-sm/none opacity-80">
                 USDT ({network}) deposit
               </span>
-              <button
-                onClick={() => setShowHistory((s) => !s)}
-                className="rounded-md bg-white/10 px-3 py-1.5 text-xs font-medium hover:bg-white/15"
-              >
-                {showHistory ? "Hide history" : "Show history"}
-              </button>
+              <Link href="/deposit-history" className="rounded-md bg-white/10 px-3 py-1.5 text-xs font-medium hover:bg-white/15">
+                Show history
+              </Link>
             </div>
           </div>
 
-          {/* history panel (optional) */}
-
           {/* body */}
           <div className="space-y-6 bg-neutral-950 p-6">
+            <LimitNotice limits={limits} />
             {/* QR code or loader */}
             <QRCodeCard
               isLoading={isLoading}
@@ -193,7 +164,7 @@ export default function DepositPage() {
 
             {/* info panels */}
             <div className="grid gap-4 md:grid-cols-3">
-              <DepositGuidelines min={minDeposit} network={network} />
+              <DepositGuidelines limits={limits} network={network} />
               <DepositSecurity network={network} />
               <DepositBonus />
             </div>
