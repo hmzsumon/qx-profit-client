@@ -1,4 +1,6 @@
 "use client";
+import QxLoginOtp from "./QxLoginOtp";
+
 
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Eye, EyeOff, Lock, Mail } from "lucide-react";
@@ -13,6 +15,7 @@ import { Button, Field, Input } from "./UI";
 import { signInSchema, type SignInValues } from "./schemas";
 
 const SignInForm: React.FC<{ onSuccess?: () => void }> = ({ onSuccess }) => {
+  const [otpEmail, setOtpEmail] = useState("");
   const router = useRouter();
   const [login, { isLoading }] = useLoginUserMutation();
   const [show, setShow] = useState(false);
@@ -31,6 +34,11 @@ const SignInForm: React.FC<{ onSuccess?: () => void }> = ({ onSuccess }) => {
     const tId = toast.loading("Signing in...");
     try {
       const res = await login(values).unwrap();
+      if (res.otpRequired) {
+        toast.dismiss(tId);
+        setOtpEmail(res.email);
+        return;
+      }
       toast.success("Signed in", { id: tId });
       onSuccess?.();
       router.push("/dashboard");
@@ -45,6 +53,7 @@ const SignInForm: React.FC<{ onSuccess?: () => void }> = ({ onSuccess }) => {
     }
   });
 
+  if (otpEmail) return <QxLoginOtp email={otpEmail} onBack={() => setOtpEmail("")} />;
   return (
     <form onSubmit={submit} className="space-y-4">
       <Field label="Your email address" error={errors.email?.message}>
